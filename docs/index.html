@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogicLab Pro | Digital Logic Workbench</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">L<span>+</span></div><div><b>LogicLab <em>Pro</em></b><small>DIGITAL LOGIC WORKBENCH</small></div></div>
+    <div class="top-actions">
+      <span class="backend-pill"><i></i> JAVA ENGINE</span>
+      <button id="newBtn" class="tool-btn">＋ New</button><button id="saveBtn" class="tool-btn">Save</button>
+      <button id="loadBtn" class="tool-btn">Open</button><input id="fileInput" type="file" accept=".json,application/json" hidden>
+      <button id="exportBtn" class="tool-btn">Export SVG</button>
+      <button id="themeBtn" class="tool-btn">☼ Theme</button>
+      <button id="runBtn" class="primary-btn">▶ Simulate</button>
+    </div>
+  </header>
+  <main class="layout">
+    <aside class="sidebar left">
+      <div class="panel-heading"><span>COMPONENTS</span><small>DRAG TO CANVAS</small></div>
+      <div class="palette-group"><h4>INPUT / OUTPUT</h4><div class="palette-grid">
+        <button class="palette-item" data-kind="input"><b>IN</b><span>Input pin</span></button>
+        <button class="palette-item" data-kind="output"><b>OUT</b><span>Output pin</span></button>
+      </div></div>
+      <div class="palette-group"><h4>LOGIC GATES</h4><div class="palette-grid">
+        <button class="palette-item" data-kind="AND"><b class="gate-icon">∩</b><span>AND</span></button>
+        <button class="palette-item" data-kind="OR"><b class="gate-icon">≥1</b><span>OR</span></button>
+        <button class="palette-item" data-kind="NOT"><b class="gate-icon">▷○</b><span>NOT</span></button>
+        <button class="palette-item" data-kind="NAND"><b class="gate-icon">∩○</b><span>NAND</span></button>
+        <button class="palette-item" data-kind="NOR"><b class="gate-icon">≥1○</b><span>NOR</span></button>
+        <button class="palette-item" data-kind="XOR"><b class="gate-icon">=1</b><span>XOR</span></button>
+        <button class="palette-item" data-kind="XNOR"><b class="gate-icon">=1○</b><span>XNOR</span></button>
+      </div></div>
+      <div class="palette-group"><h4>QUICK CIRCUITS</h4>
+        <button class="quick-item" data-circuit="half">▦ Half adder</button>
+        <button class="quick-item" data-circuit="full">▦ Full adder</button>
+        <button class="quick-item" data-circuit="mux">▦ 2:1 Multiplexer</button>
+        <button class="quick-item" data-circuit="decoder">▦ 2:4 Decoder</button>
+      </div>
+      <div class="sidebar-note"><b>Connection tip</b><p>Choose <strong>Connect</strong>, then click an output pin followed by an input pin. You can also drag a wire from output to input.</p></div>
+    </aside>
+
+    <section class="workspace-area">
+      <div class="workspace-toolbar">
+        <div class="tool-cluster">
+          <button id="selectTool" class="mode-btn active" title="Select and move">↖ Select</button>
+          <button id="wireTool" class="mode-btn" title="Connect pins">⌁ Connect</button>
+          <button id="deleteTool" class="mode-btn" title="Delete item">⌫ Delete</button>
+        </div>
+        <div class="tool-cluster">
+          <button id="undoBtn" class="icon-btn" title="Undo">↶</button><button id="redoBtn" class="icon-btn" title="Redo">↷</button>
+          <button id="zoomOut" class="icon-btn">−</button><span id="zoomLabel">100%</span><button id="zoomIn" class="icon-btn">+</button>
+          <button id="fitBtn" class="icon-btn" title="Fit circuit">Fit</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <svg id="circuitSvg" viewBox="0 0 1200 760" aria-label="Circuit design canvas">
+          <defs>
+            <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor" opacity=".18"/></pattern>
+            <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect class="grid-bg" x="0" y="0" width="1200" height="760" fill="url(#dots)"/>
+          <g id="wiresLayer"></g><g id="nodesLayer"></g><g id="previewLayer"></g>
+        </svg>
+        <div class="canvas-empty" id="emptyHint"><div class="empty-symbol">⌘</div><h2>Build your logic circuit</h2><p>Drag components here or start with a quick circuit.</p><button id="starterBtn" class="primary-btn">Create a sample circuit</button></div>
+        <div class="canvas-status"><span id="statusText">Ready · 0 components</span><span>GRID 24 PX</span></div>
+      </div>
+    </section>
+
+    <aside class="sidebar right">
+      <div class="panel-heading"><span>INSPECTOR</span><small id="selectionType">NO SELECTION</small></div>
+      <div id="inspector" class="inspector">
+        <div class="inspector-empty"><div>⌖</div><b>Select a component</b><p>Properties, pin states and actions will appear here.</p></div>
+      </div>
+      <div class="panel-heading analysis-heading"><span>ANALYSIS</span><small>LIVE</small></div>
+      <div class="analysis-box"><div class="metric"><span>Components</span><b id="metricNodes">0</b></div><div class="metric"><span>Connections</span><b id="metricWires">0</b></div><div class="metric"><span>Output state</span><b id="metricOutput">—</b></div></div>
+      <div id="validation" class="validation"><b>✓ No errors detected</b><p>Add gates and connect pins to validate your design.</p></div>
+    </aside>
+  </main>
+  <section class="bottom-panel">
+    <div class="tabs"><button class="tab active" data-tab="truth">Truth table</button><button class="tab" data-tab="expression">Boolean expression</button><button class="tab" data-tab="console">Simulation log</button></div>
+    <div class="tab-content" id="truthPanel"><div class="table-toolbar"><span>OUTPUT COMBINATIONS</span><button id="generateTruth" class="small-btn">Generate truth table</button></div><div id="truthTable" class="table-scroll"><p class="muted">Connect input pins through gates to an output, then generate a truth table.</p></div></div>
+    <div class="tab-content hidden" id="expressionPanel"><div id="expressionText" class="expression-text">Build a circuit to inspect its Boolean expression.</div><p class="muted">Expression extraction supports acyclic combinational circuits and uses gate-level notation.</p></div>
+    <div class="tab-content hidden" id="consolePanel"><div id="console" class="console">[LogicLab Pro] Workbench initialized.</div></div>
+  </section>
+  <footer><span>LogicLab Pro <b>v1.0</b> · Interactive Digital Logic Design & Simulation</span><span>Java-powered local workbench</span></footer>
+</div>
+<script src="app.js"></script>
+</body></html>
